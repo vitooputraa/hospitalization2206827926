@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/navbar :: head('Home - Apap Medika')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h1 class="fw-bold display-5 text-dark">Hospitalization System</h1>
+            <p class="text-muted">ApapMedika Inpatient Room &amp; Reservation Management</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="p-5 text-white rounded-3 text-center shadow-sm" style="background-color: #29b6f6;">
+                    <h2 class="display-3 fw-bold mb-2" th:text="${reservationCount}">0</h2>
+                    <p class="mb-0 fw-semibold">Reservations Created</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-5 text-white rounded-3 text-center shadow-sm" style="background-color: #039be5;">
+                    <h2 class="display-3 fw-bold mb-2" th:text="${roomCount}">0</h2>
+                    <p class="mb-0 fw-semibold">Rooms Recorded</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-5 text-white rounded-3 text-center shadow-sm" style="background-color: #0277bd;">
+                    <h2 class="display-3 fw-bold mb-2" th:text="${patientCount}">0</h2>
+                    <p class="mb-0 fw-semibold">Patients Recorded</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/navbar :: scripts}"></div>
+</body>
+
+</html>

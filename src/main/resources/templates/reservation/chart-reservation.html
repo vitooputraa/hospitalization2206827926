@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/navbar :: head('Chart Reservations - Apap Medika')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+    <div class="container py-4">
+        <h2 class="fw-bold text-center mb-4">Chart</h2>
+
+        <div class="card-clean p-4 mx-auto" style="max-width: 960px;">
+            <div class="row g-3 align-items-end mb-4">
+                <div class="col-md-4">
+                    <label for="periodSelect" class="form-label fw-semibold">Periode</label>
+                    <select id="periodSelect" class="form-select">
+                        <option value="monthly" selected>Monthly</option>
+                        <option value="quarter">Quarter</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="yearInput" class="form-label fw-semibold">Year</label>
+                    <input type="number" id="yearInput" class="form-control" th:value="${defaultYear}" min="2000"
+                        max="2100">
+                </div>
+                <div class="col-md-2">
+                    <button type="button" id="applyChartBtn" class="btn btn-primary w-100">Apply</button>
+                </div>
+            </div>
+
+            <div style="position: relative; height: 380px;">
+                <canvas id="reservationChart"></canvas>
+            </div>
+
+            <div class="mt-4">
+                <a th:href="@{/reservations}" class="btn btn-secondary px-4">Back</a>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/navbar :: scripts}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let chartInstance = null;
+
+        async function loadChartData() {
+            const period = document.getElementById('periodSelect').value;
+            const year = document.getElementById('yearInput').value;
+
+            const response = await fetch(`/api/reservations/chart?period=${encodeURIComponent(period)}&year=${encodeURIComponent(year)}`);
+            const result = await response.json();
+
+            const datasetLabel = period === 'quarter'
+                ? 'Number of Reservations Per Quarter'
+                : 'Number of Reservations Per Month';
+
+            const ctx = document.getElementById('reservationChart').getContext('2d');
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: result.labels,
+                    datasets: [{
+                        label: datasetLabel,
+                        data: result.data,
+                        backgroundColor: '#6d4ea1',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadChartData();
+            document.getElementById('applyChartBtn').addEventListener('click', loadChartData);
+        });
+    </script>
+</body>
+
+</html>

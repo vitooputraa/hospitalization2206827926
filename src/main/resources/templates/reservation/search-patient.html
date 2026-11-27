@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/navbar :: head('Search Patient - Apap Medika')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+    <div class="container py-4">
+        <h2 class="fw-bold text-center mb-4">Search Patient</h2>
+
+        <div class="card-clean p-4 mx-auto mb-4" style="max-width: 640px;">
+            <form th:action="@{/reservations/create}" method="get">
+                <div class="mb-3">
+                    <label for="nik" class="form-label fw-semibold">NIK</label>
+                    <input type="text" id="nik" name="nik" class="form-control" placeholder="NIK"
+                        th:value="${searchedNik}" required>
+                </div>
+                <div class="text-center">
+                    <button type="submit" class="btn btn-primary px-4">Search</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Hasil jika Patient TIDAK Ditemukan -->
+        <div th:if="${searched and patient == null}" class="card-clean p-4 mx-auto text-center"
+            style="max-width: 640px;">
+            <h4 class="fw-bold text-danger mb-2">Patient Not Found</h4>
+            <p class="text-muted mb-4">Please insert this identity as new patient before making the reservation.</p>
+            <a th:href="@{/reservations/create/new-patient(nik=${searchedNik})}" class="btn btn-primary px-4">
+                Insert New Patient
+            </a>
+        </div>
+
+        <!-- Hasil jika Patient Ditemukan -->
+        <div th:if="${searched and patient != null}" class="card-clean p-4 mx-auto" style="max-width: 680px;">
+            <h4 class="fw-bold text-center mb-4">Patient Found</h4>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold text-secondary">NIK</label>
+                    <input type="text" class="form-control bg-light" th:value="${patient.nik}" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold text-secondary">Name</label>
+                    <input type="text" class="form-control bg-light" th:value="${patient.name}" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold text-secondary">Gender</label>
+                    <input type="text" class="form-control bg-light" th:value="${patient.gender ? 'Male' : 'Female'}"
+                        readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold text-secondary">Date of Birth</label>
+                    <input type="text" class="form-control bg-light"
+                        th:value="${#temporals.format(patient.birthDate, 'dd-MM-yyyy')}" readonly>
+                </div>
+            </div>
+            <div class="text-center">
+                <a th:href="@{/reservations/create/step-2(patientId=${patient.id})}" class="btn btn-primary px-4">
+                    Create Reservation
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/navbar :: scripts}"></div>
+</body>
+
+</html>

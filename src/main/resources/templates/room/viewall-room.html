@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/navbar :: head('Rooms - Apap Medika')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+    <div class="container py-3">
+        <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom">
+            <h2 class="fw-bold mb-0">Rooms</h2>
+            <a th:href="@{/rooms/create}" class="btn btn-primary px-4">Add Room</a>
+        </div>
+
+        <div class="card-clean p-4">
+            <div class="table-responsive">
+                <table id="roomsTable" class="table table-hover align-middle">
+                    <thead class="table-header-purple">
+                        <tr>
+                            <th>No</th>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Max Capacity</th>
+                            <th>Price Per Day</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="room, iterStat : ${rooms}">
+                            <td th:text="${iterStat.count}">1</td>
+                            <td class="fw-semibold" th:text="${room.id}">RM0001</td>
+                            <td th:text="${room.name}">Mawar Premium</td>
+                            <td th:text="${room.maxCapacity + ' pax'}">2 pax</td>
+                            <td th:text="'Rp' + ${#numbers.formatDecimal(room.pricePerDay, 0, 0)}">Rp200000</td>
+                            <td>
+                                <a th:href="@{/rooms/{id}(id=${room.id})}"
+                                    class="btn btn-primary btn-sm px-3">Detail</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/navbar :: scripts}"></div>
+    <script>
+        $(document).ready(function () {
+            $('#roomsTable').DataTable({
+                ordering: false,
+                pageLength: 10
+            });
+        });
+    </script>
+</body>
+
+</html>

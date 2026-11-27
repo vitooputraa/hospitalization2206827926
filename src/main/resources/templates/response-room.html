@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/navbar :: head('Notification - Apap Medika')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+    <div class="container py-5">
+        <div class="card-clean p-5 mx-auto text-center" style="max-width: 560px;">
+            <h4 class="fw-bold mb-4" th:text="${message}">Berhasil memproses data.</h4>
+            <a th:href="@{${backUrl}}" class="btn btn-primary px-4">Kembali</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/navbar :: scripts}"></div>
+</body>
+
+</html>

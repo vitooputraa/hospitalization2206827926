@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: hospitalization2206827926
+  datasource:
+    url: jdbc:postgresql://localhost:5432/hospitalization2206827926
+    username: postgres
+    password: Nowyouseeme2_
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          lob:
+            non_contextual_creation: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/navbar :: head('Update Facilities - Apap Medika')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+    <div class="container py-4">
+        <h2 class="fw-bold text-center mb-4" th:text="'Update Facilities for ' + ${reservation.id}">
+            Update Facilities
+        </h2>
+
+        <div class="card-clean p-4 mx-auto" style="max-width: 760px;">
+            <form th:action="@{/reservations/{id}/update-facilities(id=${reservation.id})}" th:object="${updateDTO}"
+                method="post">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <label class="form-label fw-semibold mb-0">Facilities</label>
+                    <button type="button" id="addFacilityRowBtn" class="btn btn-primary btn-sm px-3">Add Row</button>
+                </div>
+
+                <div id="facilityRowsContainer" class="mb-4">
+                    <!-- Prefilled Facilities -->
+                    <div th:each="selectedFacId : *{facilityIds}" class="d-flex gap-2 mb-2 facility-row">
+                        <select name="facilityIds" class="form-select" required>
+                            <option th:each="fac : ${facilities}" th:value="${fac.id}"
+                                th:text="${fac.name + ' (+Rp ' + #numbers.formatDecimal(fac.fee, 0, 0) + ')'}"
+                                th:selected="${fac.id == selectedFacId}">
+                            </option>
+                        </select>
+                        <button type="button" class="btn btn-danger remove-facility-btn px-3" title="Hapus">
+                            &times;
+                        </button>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">Submit</button>
+                    <a th:href="@{/reservations/{id}(id=${reservation.id})}" class="btn btn-danger px-4">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <template id="facilityRowTemplate">
+        <div class="d-flex gap-2 mb-2 facility-row">
+            <select name="facilityIds" class="form-select" required>
+                <option th:each="fac : ${facilities}" th:value="${fac.id}"
+                    th:text="${fac.name + ' (+Rp ' + #numbers.formatDecimal(fac.fee, 0, 0) + ')'}">
+                </option>
+            </select>
+            <button type="button" class="btn btn-danger remove-facility-btn px-3" title="Hapus">
+                &times;
+            </button>
+        </div>
+    </template>
+
+    <div th:replace="~{fragments/navbar :: scripts}"></div>
+    <script>
+        $(document).ready(function () {
+            const container = document.getElementById('facilityRowsContainer');
+            const template = document.getElementById('facilityRowTemplate');
+
+            $('#addFacilityRowBtn').on('click', function () {
+                const clone = template.content.cloneNode(true);
+                container.appendChild(clone);
+            });
+
+            $(document).on('click', '.remove-facility-btn', function () {
+                $(this).closest('.facility-row').remove();
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/navbar :: head('Detail Room - Apap Medika')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+    <div class="container py-3">
+        <div class="card-clean p-4 mb-4">
+            <div class="row mb-2">
+                <div class="col-md-3 fw-bold text-secondary">Room ID</div>
+                <div class="col-md-9 fw-semibold" th:text="': ' + ${room.id}">: RM0001</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-3 fw-bold text-secondary">Room Name</div>
+                <div class="col-md-9" th:text="': ' + ${room.name}">: Mawar Regular</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-3 fw-bold text-secondary">Max Capacity</div>
+                <div class="col-md-9" th:text="': ' + ${room.maxCapacity} + ' Pax'">: 10 Pax</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-3 fw-bold text-secondary">Price</div>
+                <div class="col-md-9" th:text="': Rp' + ${#numbers.formatDecimal(room.pricePerDay, 0, 0)} + '/Day'">:
+                    Rp150000/Day</div>
+            </div>
+            <div class="row mb-4">
+                <div class="col-md-3 fw-bold text-secondary">Description</div>
+                <div class="col-md-9" th:text="': ' + ${room.description}">: Description</div>
+            </div>
+
+            <hr class="my-4">
+
+            <h5 class="fw-bold mb-3">Patient :</h5>
+            <form th:action="@{/rooms/{id}(id=${room.id})}" method="get" class="row g-3 align-items-end mb-3">
+                <div class="col-md-4">
+                    <label for="dateIn" class="form-label fw-semibold">Reservation Date In</label>
+                    <input type="date" id="dateIn" name="dateIn" class="form-control" th:value="${dateIn}" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="dateOut" class="form-label fw-semibold">Reservation Date Out</label>
+                    <input type="date" id="dateOut" name="dateOut" class="form-control" th:value="${dateOut}" required>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Apply</button>
+                </div>
+            </form>
+
+            <p class="fw-semibold mb-3" th:text="'Quota Available: ' + ${quotaAvailable}">Quota Available: 5</p>
+
+            <div class="table-responsive mb-4">
+                <table id="roomPatientsTable" class="table table-hover align-middle">
+                    <thead class="table-header-purple">
+                        <tr>
+                            <th>No</th>
+                            <th>Name</th>
+                            <th>Gender</th>
+                            <th>Email</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="patient, iterStat : ${patients}">
+                            <td th:text="${iterStat.count}">1</td>
+                            <td th:text="${patient.name}">Andy Dufresne</td>
+                            <td th:text="${patient.gender ? 'Male' : 'Female'}">Male</td>
+                            <td th:text="${patient.email}">andy@gmail.com</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center pt-2">
+                <a th:href="@{/rooms}" class="btn btn-secondary px-4">Back</a>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/rooms/{id}/update(id=${room.id})}" class="btn btn-warning text-white px-4">Update</a>
+                    <button type="button" class="btn btn-danger px-4" data-bs-toggle="modal"
+                        data-bs-target="#deleteRoomModal">
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Delete Room -->
+    <div class="modal fade" id="deleteRoomModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-3 text-center">
+                <div class="modal-body">
+                    <h4 class="fw-bold mb-3">Delete Room</h4>
+                    <p class="mb-4">
+                        Are you sure want to delete <strong th:text="${room.name}">Mawar Regular</strong> room?
+                    </p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <form th:action="@{/rooms/{id}/delete(id=${room.id})}" method="post">
+                            <button type="submit" class="btn btn-primary px-4">Yes</button>
+                        </form>
+                        <button type="button" class="btn btn-danger px-4" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/navbar :: scripts}"></div>
+    <script>
+        $(document).ready(function () {
+            $('#roomPatientsTable').DataTable({
+                searching: false,
+                ordering: false,
+                pageLength: 10
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/navbar :: head('Reservation Detail - Apap Medika')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+    <div class="container py-3">
+        <div class="card-clean overflow-hidden">
+            <!-- Card Header Ungu -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center px-4 py-3 text-white"
+                style="background-color: #5e479c;">
+                <h5 class="fw-bold mb-0" th:text="'Reservation ' + ${reservation.id} + ' Detail'">
+                    Reservation Detail
+                </h5>
+                <div class="d-flex gap-2">
+                    <a th:if="${canUpdateRoom}" th:href="@{/reservations/{id}/update-room(id=${reservation.id})}"
+                        class="btn btn-info text-white btn-sm px-3 fw-semibold">Update Room</a>
+                    <a th:if="${canUpdateFacilities}"
+                        th:href="@{/reservations/{id}/update-facilities(id=${reservation.id})}"
+                        class="btn btn-primary btn-sm px-3 fw-semibold">Update Facility</a>
+                    <button type="button" class="btn btn-danger btn-sm px-3 fw-semibold" data-bs-toggle="modal"
+                        data-bs-target="#deleteReservationModal">
+                        Delete
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="row mb-2">
+                            <div class="col-5 fw-bold text-secondary">ID</div>
+                            <div class="col-7 fw-semibold" th:text="': ' + ${reservation.id}">: RES...</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-5 fw-bold text-secondary">Patient Name</div>
+                            <div class="col-7" th:text="': ' + ${reservation.patient.name}">: Andi</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-5 fw-bold text-secondary">Email</div>
+                            <div class="col-7" th:text="': ' + ${reservation.patient.email}">: andi@mail.com</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-5 fw-bold text-secondary">Gender</div>
+                            <div class="col-7" th:text="': ' + ${reservation.patient.gender ? 'Male' : 'Female'}">: Male
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-5 fw-bold text-secondary">Room Name</div>
+                            <div class="col-7">
+                                : <a th:href="@{/rooms/{id}(id=${reservation.room.id})}"
+                                    class="fw-semibold text-decoration-underline"
+                                    th:text="${reservation.room.name}">Mawar Premium</a>
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-5 fw-bold text-secondary">Assigned Nurse</div>
+                            <div class="col-7" th:text="': ' + ${reservation.assignedNurse.name}">: Avicenna</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="row mb-2">
+                            <div class="col-5 fw-bold text-secondary">Date In</div>
+                            <div class="col-7"
+                                th:text="': ' + ${#temporals.format(reservation.dateIn, 'dd MMMM yyyy')}">: 17 September
+                                2024</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-5 fw-bold text-secondary">Date Out</div>
+                            <div class="col-7"
+                                th:text="': ' + ${#temporals.format(reservation.dateOut, 'dd MMMM yyyy')}">: 19
+                                September 2024</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-5 fw-bold text-secondary">Status</div>
+                            <div class="col-7" th:text="': ' + ${status}">: Ongoing</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-5 fw-bold text-secondary">Facilities</div>
+                            <div class="col-7">
+                                : <span th:if="${#lists.isEmpty(reservation.facilities)}">-</span>
+                                <span th:unless="${#lists.isEmpty(reservation.facilities)}"
+                                    th:text="${#strings.listJoin(reservation.facilities.![name], ', ')}">WiFi,
+                                    Breakfast</span>
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-5 fw-bold text-secondary">Total Fee</div>
+                            <div class="col-7">
+                                : <a href="#" class="fw-bold text-primary text-decoration-underline"
+                                    data-bs-toggle="modal" data-bs-target="#feeDetailsModal"
+                                    th:text="'Rp' + ${#numbers.formatDecimal(reservation.totalFee, 0, 0)}">Rp350000</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top">
+                    <a th:href="@{/reservations}" class="btn btn-secondary px-4">Back</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Fee Details -->
+    <div class="modal fade" id="feeDetailsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4">
+                <h4 class="fw-bold text-center mb-4">Fee Details</h4>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span th:text="${reservation.room.name + ' Room'}">Mawar Premium Room</span>
+                    <span
+                        th:text="'Rp' + ${#numbers.formatDecimal(reservation.room.pricePerDay, 0, 0)} + '/Day'">Rp100000/Day</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span th:text="'Room Total (' + ${stayDays} + ' day)'">Room Total (3 day)</span>
+                    <span th:text="'Rp' + ${#numbers.formatDecimal(roomTotalFee, 0, 0)}">Rp300000</span>
+                </div>
+
+                <div th:each="fac : ${reservation.facilities}" class="d-flex justify-content-between mb-2">
+                    <span th:text="${fac.name + ' Facilities'}">WiFi Facilities</span>
+                    <span th:text="'Rp' + ${#numbers.formatDecimal(fac.fee, 0, 0)}">Rp25000</span>
+                </div>
+
+                <hr>
+                <div class="d-flex justify-content-between fw-bold mb-4">
+                    <span>Total</span>
+                    <span th:text="'Rp' + ${#numbers.formatDecimal(reservation.totalFee, 0, 0)}">Rp350000</span>
+                </div>
+
+                <div class="text-center">
+                    <button type="button" class="btn btn-danger px-4" data-bs-dismiss="modal">Back</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Delete Reservation -->
+    <div class="modal fade" id="deleteReservationModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-3 text-center">
+                <div class="modal-body">
+                    <h4 class="fw-bold mb-3">Delete Reservations</h4>
+                    <p class="mb-4">
+                        Are you sure want to delete <strong th:text="${reservation.id}">RES...</strong> reservations?
+                    </p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <form th:action="@{/reservations/{id}/delete(id=${reservation.id})}" method="post">
+                            <button type="submit" class="btn btn-primary px-4">Yes</button>
+                        </form>
+                        <button type="button" class="btn btn-danger px-4" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/navbar :: scripts}"></div>
+</body>
+
+</html>
